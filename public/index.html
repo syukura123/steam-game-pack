@@ -120,9 +120,10 @@ h2{font-size:30px;margin-bottom:6px}
 /* stage */
 .stage{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:radial-gradient(circle,#25222f,#06060a 70%);overflow:hidden;color:#fff}
 .stage.on{display:grid}
-.rays{position:absolute;width:220vmax;height:220vmax;left:50%;top:50%;margin:-110vmax 0 0 -110vmax;background:repeating-conic-gradient(var(--glow) 0 6deg,transparent 6deg 18deg);opacity:0;-webkit-mask:radial-gradient(circle,#000 0,transparent 45%);mask:radial-gradient(circle,#000 0,transparent 45%);animation:rot 14s linear infinite;transition:opacity .4s;pointer-events:none}
+.rays{position:absolute;width:220vmax;height:220vmax;left:50%;top:50%;margin:-110vmax 0 0 -110vmax;background:repeating-conic-gradient(var(--glow) 0deg,transparent 7deg 17deg,var(--glow) 24deg);opacity:0;will-change:transform;-webkit-mask:radial-gradient(circle,#000 0,transparent 45%);mask:radial-gradient(circle,#000 0,transparent 45%);animation:rot 40s linear infinite;transition:opacity .4s;pointer-events:none}
 .rays.on{opacity:.55}
-.rays.lr{background:repeating-conic-gradient(#ff4d9d 0 6deg,transparent 6deg 12deg,#ffd43b 12deg 18deg,transparent 18deg 24deg,#4dabf7 24deg 30deg,transparent 30deg 36deg)}
+.rays.lr{background:repeating-conic-gradient(#ff4d9d 0deg,transparent 7deg 17deg,#ffd43b 24deg,transparent 31deg 41deg,#4dabf7 48deg,transparent 55deg 65deg,#ff4d9d 72deg)}
+@media(hover:none){.rays{animation:none}}
 @keyframes rot{to{transform:rotate(360deg)}}
 .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
 .flash.go{animation:fl .7s ease-out}
@@ -145,8 +146,8 @@ h2{font-size:30px;margin-bottom:6px}
 .big{position:absolute;font-family:"Dela Gothic One";font-size:clamp(70px,18vw,170px);color:var(--glow);text-shadow:0 0 30px var(--glow),0 6px 0 #000;opacity:0;pointer-events:none;z-index:3}
 .big.go{animation:bigr 1.2s ease-out forwards}
 @keyframes bigr{0%{transform:scale(3);opacity:0}25%{transform:scale(1);opacity:1}75%{opacity:1}100%{transform:scale(.9);opacity:0}}
-.pt2{position:absolute;left:50%;top:50%;width:10px;height:10px;border-radius:2px;background:var(--pc);animation:burst 1.4s ease-out forwards;pointer-events:none;z-index:2}
-@keyframes burst{to{transform:translate(var(--x),var(--y)) rotate(720deg);opacity:0}}
+.pt2{position:absolute;left:50%;top:50%;width:9px;height:9px;border-radius:50%;will-change:transform,opacity;background:var(--pc);animation:burst 1.4s ease-out forwards;pointer-events:none;z-index:2}
+@keyframes burst{to{transform:translate(var(--x),var(--y)) scale(.4);opacity:0}}
 .table{position:relative;display:none;width:min(1000px,94vw);max-height:84vh;overflow-x:hidden;overflow-y:auto;scrollbar-gutter:stable both-edges;padding:24px 18px}
 .table.dealing{overflow-y:hidden}
 .table.on{display:block}
@@ -384,7 +385,8 @@ let skip=false;
 const sleep=ms=>new Promise(r=>skip?r():setTimeout(r,ms));
 const restart=(el,c)=>{el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};
 const msg=t=>{$('msg').textContent=t;restart($('msg'),'pop')};
-const burst=(n,cols)=>{const s=$('stage');for(let i=0;i<n;i++){const p=document.createElement('i');p.className='pt2';const a=Math.random()*6.28,d=150+Math.random()*450;p.style.cssText=`--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;--pc:${cols[i%cols.length]}`;s.appendChild(p);setTimeout(()=>p.remove(),1500)}};
+const TOUCH=matchMedia('(hover:none)').matches;
+const burst=(n,cols)=>{if(TOUCH)n=Math.ceil(n*.4);const s=$('stage');for(let i=0;i<n;i++){const p=document.createElement('i');p.className='pt2';const a=Math.random()*6.28,d=150+Math.random()*450;p.style.cssText=`--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;--pc:${cols[i%cols.length]}`;s.appendChild(p);setTimeout(()=>p.remove(),1500)}};
 const RAINBOW=['#ff4d9d','#ffd43b','#3ee08f','#4dabf7','#b197fc'];
 const glow=r=>$('stage').style.setProperty('--glow',COL[r]);
 
