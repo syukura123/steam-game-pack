@@ -1,19 +1,25 @@
-name: Update game data
+name: Update data & deploy
 
 on:
   schedule:
     - cron: '0 20 * * *' # 毎日 05:00 JST（GitHubのcronはUTC）
-  workflow_dispatch: # Actionsタブから手動実行もできる
+  workflow_dispatch: # Actionsタブから手動実行（集計＋公開）
+  push:
+    branches: [main] # コードを変えたら公開だけやり直す
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
-  group: update-data
+  group: update-and-deploy
   cancel-in-progress: false
 
 jobs:
   update:
+    # 集計は定期実行と手動実行のときだけ（pushでは集計しない）
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -37,3 +43,24 @@ jobs:
             git commit -m "data: update games.json ($(TZ=Asia/Tokyo date +%Y-%m-%d))"
             git push
           fi
+
+  deploy:
+    needs: update
+    if: always() && (needs.update.result == 'success' || needs.update.result == 'skipped')
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main # 集計で増えたコミットも含めて公開する
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -11,10 +11,11 @@ npm start      # http://localhost:5173 で表示
 
 依存パッケージはありません（Node.js 18以上）。
 
-## データの自動更新
+## データの自動更新と公開
 
 `.github/workflows/update-data.yml` が毎日 05:00 JST に `npm run data` を実行し、
-`public/games.json` に変更があればコミットします。Actionsタブの「Update game data」から手動でも実行できます。
+`public/games.json` に変更があればコミットして、`public/` を GitHub Pages に公開します。
+main への push でも公開し直します。Actionsタブの「Update data & deploy」から手動でも実行できます。
 
 ## データについて
 
