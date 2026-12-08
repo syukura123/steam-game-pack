@@ -176,11 +176,17 @@ button,.fc,.steam{touch-action:manipulation;-webkit-tap-highlight-color:transpar
 .stage{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .stage img{pointer-events:none;-webkit-user-drag:none}
 html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
-/* タッチ端末では傾きの代わりにホロの光をゆっくり自動で流す */
-@property --mx{syntax:'<percentage>';inherits:true;initial-value:50%}
-@property --my{syntax:'<percentage>';inherits:true;initial-value:30%}
-@media(hover:none){.heroPack .pack,.spack:not(.hot) .pack{animation:sheen 4s ease-in-out infinite alternate}}
-@keyframes sheen{from{--mx:10%;--my:15%}to{--mx:90%;--my:75%}}
+/* タッチ端末：虹の縞を背景位置で流すと高速でちらつくので、
+   ホロは大きめの層をtransformでゆっくり漂わせるだけにし、色の合成・影フィルターも使わない */
+@media(hover:none){
+ .pack{filter:none;transform-style:flat;transition:none}
+ .pack::before{content:"";position:absolute;left:6%;right:6%;top:10%;bottom:-3%;background:rgba(0,0,0,.45);border-radius:12px;filter:blur(16px);z-index:-1}
+ .holo{inset:-40%;mix-blend-mode:normal;opacity:.22;background-position:50% 50%,0 0;will-change:transform;animation:drift 12s ease-in-out infinite alternate}
+ .spec{display:none}
+ .shine{mix-blend-mode:normal;opacity:.35;animation-duration:7s}
+ .heroPack{will-change:transform}
+}
+@keyframes drift{from{transform:translate(-12%,-8%)}to{transform:translate(12%,8%)}}
 /* ---- スマホ ---- */
 @media(max-width:760px){
  .grid2{grid-template-columns:minmax(0,1fr)}
