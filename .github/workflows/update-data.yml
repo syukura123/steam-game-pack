@@ -45,13 +45,10 @@ jobs:
             git push
           fi
 
-  deploy:
+  build:
     needs: update
     if: always() && (needs.update.result == 'success' || needs.update.result == 'skipped')
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -63,5 +60,14 @@ jobs:
         with:
           path: public
 
+  # アップロードと公開は別ジョブに分ける（同じジョブだと成果物の登録が間に合わず失敗することがある）
+  deploy:
+    needs: build
+    if: always() && needs.build.result == 'success'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v5
