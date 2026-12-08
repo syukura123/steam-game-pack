@@ -181,12 +181,14 @@ html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
 @media(hover:none){
  .pack{filter:none;transform-style:flat;transition:none}
  .pack::before{content:"";position:absolute;left:6%;right:6%;top:10%;bottom:-3%;background:rgba(0,0,0,.45);border-radius:12px;filter:blur(16px);z-index:-1}
- .holo{inset:-40%;mix-blend-mode:normal;opacity:.22;background-position:50% 50%,0 0;will-change:transform;animation:drift 12s ease-in-out infinite alternate}
+ /* 複雑なパックを動かすと描き直しが間に合わずガタガタ震えるので、パック本体は静止させる */
+ .heroPack{animation:none}
+ .holo{mix-blend-mode:normal;opacity:.22;background-position:50% 50%,0 0;animation:none}
  .spec{display:none}
- .shine{mix-blend-mode:normal;opacity:.35;animation-duration:7s}
- .heroPack{will-change:transform}
+ /* 光の帯だけ、描き直し不要な transform で横切らせる */
+ .pack .shine{inset:0 auto 0 0;width:300%;background-size:100% 100%;mix-blend-mode:normal;opacity:.35;will-change:transform;animation:sweep 6s ease-in-out infinite}
 }
-@keyframes drift{from{transform:translate(-12%,-8%)}to{transform:translate(12%,8%)}}
+@keyframes sweep{0%{transform:translateX(-66.7%)}60%,100%{transform:translateX(0)}}
 /* ---- スマホ ---- */
 @media(max-width:760px){
  .grid2{grid-template-columns:minmax(0,1fr)}
