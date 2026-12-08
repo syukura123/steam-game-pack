@@ -1,9 +1,9 @@
 // Steamの売れ筋ゲームを集計して public/games.json を作る。1日1回実行する想定。
-//   node scripts/build-data.mjs            （既定: 上位2000本）
+//   node scripts/build-data.mjs            （既定: 売れ筋ランキング全部）
 //   PAGES=5 node scripts/build-data.mjs    （上位500本だけ。試すとき用）
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 
-const PAGES = +(process.env.PAGES || 20); // 1ページ100本
+const PAGES = +(process.env.PAGES || 100); // 1ページ100本。ランキングの最後まで来たら止まる
 const MIN_REVIEWS = +(process.env.MIN_REVIEWS || 300);
 const OUT = new URL('../public/games.json', import.meta.url);
 const CACHE = new URL('../data/image-cache.json', import.meta.url);
@@ -111,8 +111,9 @@ async function main() {
     const list = parsePage(j.results_html || '');
     for (const g of list) { const e = en.get(g.id); if (e) { const ja = g.rev; g.pos = Math.round((e.pos * e.rev + g.pos * ja) / (e.rev + ja)); g.rev = e.rev + ja; g.rd = e.rd || g.rd; } }
     for (const g of list) if (!seen.has(g.id)) seen.set(g.id, g);
-    console.log(`page ${p + 1}/${PAGES}: +${list.length} (total ${seen.size})`);
-    if (!list.length) break;
+    const total = j.total_count || 0;
+    console.log(`page ${p + 1}/${Math.min(PAGES, Math.ceil(total / 100))}: +${list.length} (total ${seen.size})`);
+    if ((p + 1) * 100 >= total) break;
     await sleep(1200);
   }
   let games = [...seen.values()].filter(g => g.rev >= MIN_REVIEWS && g.t);
@@ -136,22 +137,31 @@ async function main() {
   games.sort((a, b) => b.rev - a.rev);
   games.forEach((g, i) => { const q = (i + 1) / games.length; g.r = TIERS.find(([, c]) => q <= c)[0]; });
 
+  // スマホでも軽く読めるよう、繰り返す文字列（タグ名・評価・画像URL）は表やフラグにして小さくする
+  const tagTable = [], rdTable = [];
+  const idx = (tbl, v) => { let i = tbl.indexOf(v); if (i < 0) { i = tbl.length; tbl.push(v); } return i; };
   const out = games.map(g => {
     const c = cache[g.id] || {};
-    return {
-      id: g.id, t: g.t, r: g.r, y: g.y, rev: g.rev, pos: g.pos, rd: g.rd,
-      g: g.tags.map(t => tagName.get(t)).filter(n => n && !HIDE_TAG.has(n)).slice(0, 3),
-      p: PACKS.filter(pk => pk.tags.some(t => g.tags.includes(t))).map(pk => pk.k),
-      price: g.price, orig: g.orig, disc: g.disc,
-      img: c.lib ? `${CDN}/${g.id}/library_600x900.jpg` : '',
-      head: c.head ? `${CDN}/${g.id}/header.jpg` : g.cap,
+    const o = {
+      id: g.id, t: g.t, r: g.r, y: g.y, rev: g.rev, pos: g.pos, rd: idx(rdTable, g.rd),
+      g: g.tags.map(t => tagName.get(t)).filter(n => n && !HIDE_TAG.has(n)).slice(0, 3).map(n => idx(tagTable, n)),
+      p: PACKS.map((pk, i) => (pk.tags.some(t => g.tags.includes(t)) ? i : -1)).filter(i => i >= 0),
+      price: g.price,
     };
+    if (g.disc) { o.disc = g.disc; o.orig = g.orig; }
+    if (c.lib) o.im = 1; // 縦長画像 {cdn}/{id}/library_600x900.jpg がある
+    if (c.head) o.hd = 1; // ヘッダー画像 {cdn}/{id}/header.jpg がある
+    else o.cap = g.cap; // どちらもない新作は検索結果の小さい画像
+    return o;
   });
   const counts = Object.fromEntries(TIERS.map(([r]) => [r, out.filter(g => g.r === r).length]));
   await mkdir(new URL('../public/', import.meta.url), { recursive: true });
   await writeFile(OUT, JSON.stringify({
     updated: new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Tokyo' }).slice(0, 16),
-    packs: PACKS.map(({ k, n }) => ({ k, n, count: out.filter(g => g.p.includes(k)).length })),
+    cdn: CDN,
+    tags: tagTable,
+    rd: rdTable,
+    packs: PACKS.map(({ k, n }, i) => ({ k, n, count: out.filter(g => g.p.includes(i)).length })),
     tiers: counts,
     games: out,
   }));

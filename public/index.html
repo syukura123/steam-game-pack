@@ -127,7 +127,7 @@ h2{font-size:30px;margin-bottom:6px}
 .rays{position:absolute;width:220vmax;height:220vmax;left:50%;top:50%;margin:-110vmax 0 0 -110vmax;background:repeating-conic-gradient(var(--glow) 0deg,transparent 7deg 17deg,var(--glow) 24deg);opacity:0;will-change:transform;-webkit-mask:radial-gradient(circle,#000 0,transparent 45%);mask:radial-gradient(circle,#000 0,transparent 45%);animation:rot 40s linear infinite;transition:opacity .4s;pointer-events:none}
 .rays.on{opacity:.55}
 .rays.lr{background:repeating-conic-gradient(#ff4d9d 0deg,transparent 7deg 17deg,#ffd43b 24deg,transparent 31deg 41deg,#4dabf7 48deg,transparent 55deg 65deg,#ff4d9d 72deg)}
-@media(hover:none){.rays{animation:none}}
+@media(hover:none){.rays{animation:none;will-change:auto;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax}}
 @keyframes rot{to{transform:rotate(360deg)}}
 .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
 .flash.go{animation:fl .7s ease-out}
@@ -138,6 +138,10 @@ h2{font-size:30px;margin-bottom:6px}
 .spack::before{content:"";position:absolute;left:-45%;right:-45%;top:-30%;bottom:-30%;background:radial-gradient(closest-side,var(--glow),transparent);opacity:0;transition:opacity .5s;pointer-events:none}
 .spack.hot::before{opacity:.85;animation:aura 1.1s ease-in-out infinite}
 @keyframes aura{50%{opacity:.4}}
+/* ゴッドパック：金色の箔に変わり、後ろの光が白金〜虹色になる */
+.spack.god .pack{--c:#d9a520!important}
+.spack.god .face{border-color:#fff6c4}
+.spack.god::before{background:radial-gradient(closest-side,rgba(255,255,255,.9),rgba(255,212,59,.65) 35%,rgba(255,77,157,.45) 60%,transparent)}
 .spack.gone{animation:packout .6s ease-in forwards}
 .spack.torn .pt{transform:translate(160px,-220px) rotate(40deg);opacity:0}
 .spack.torn .pb::before{content:"";position:absolute;left:10%;right:10%;top:-30px;height:60px;background:radial-gradient(ellipse,var(--glow),transparent 70%);z-index:3}
@@ -148,6 +152,16 @@ h2{font-size:30px;margin-bottom:6px}
 .msg.pop{animation:pop .5s}
 @keyframes pop{0%{transform:scale(2.2);opacity:0}100%{transform:none;opacity:1}}
 .big{position:absolute;font-family:"Dela Gothic One";font-size:clamp(70px,18vw,170px);color:var(--glow);text-shadow:0 0 30px var(--glow),0 6px 0 #000;opacity:0;pointer-events:none;z-index:3}
+/* UR以上の中央表示 */
+.focus{position:absolute;inset:0;z-index:6;display:none;place-items:center;align-content:center;gap:12px;background:radial-gradient(circle,rgba(0,0,0,.6),rgba(0,0,0,.9));cursor:pointer}
+.focus.on{display:grid}
+.focus .gc{width:min(300px,72vw);font-size:18px;box-shadow:0 0 0 3px var(--rc),0 0 46px var(--rc);animation:focusin .55s cubic-bezier(.2,1.5,.4,1)}
+.focus .gc .t{font-size:22px}
+.focus .fl{font-family:"Dela Gothic One";font-size:clamp(56px,16vw,110px);line-height:1;color:var(--glow);text-shadow:0 5px 0 #000;animation:stamp .45s cubic-bezier(.2,1.6,.4,1)}
+.focus.lr .fl{background:linear-gradient(90deg,#ff4d9d,#ffd43b,#3ee08f,#4dabf7);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 5px 0 #000)}
+@keyframes focusin{0%{transform:scale(.2) rotate(-10deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes stamp{0%{transform:scale(2.6);opacity:0}100%{transform:none;opacity:1}}
+.godt{color:#ffd43b}
 .big.go{will-change:transform,opacity;animation:bigr 1.2s ease-out forwards}
 @keyframes bigr{0%{transform:scale(3);opacity:0}25%{transform:scale(1);opacity:1}75%{opacity:1}100%{transform:scale(.9);opacity:0}}
 .pt2{position:absolute;left:50%;top:50%;width:9px;height:9px;border-radius:50%;will-change:transform,opacity;background:var(--pc);animation:burst 1.4s ease-out forwards;pointer-events:none;z-index:2}
@@ -168,6 +182,8 @@ h2{font-size:30px;margin-bottom:6px}
 .back{position:absolute;inset:0;border-radius:12px;border:3px solid #fff;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.25) 0 18%,transparent 19%),repeating-linear-gradient(45deg,#2b2b38 0 10px,#22222d 10px 20px);display:grid;place-items:center;font-family:"Dela Gothic One";font-size:20px}
 /* レアの予兆：光の形（影）は固定し、opacityだけを脈打たせる（影や色フィルターを毎フレーム変えるとスマホでちらつく） */
 .fc.down.g2 .back{box-shadow:0 0 18px 2px var(--hg)}
+/* ゴッドパックの裏面：全部が光って脈打つと重なってちらつくので、静止した金の縁取りだけ */
+.fc.down.gd .back{border-color:#ffd43b;box-shadow:0 0 16px 3px rgba(255,212,59,.7)}
 .fc.down .back::after{content:"";position:absolute;inset:-3px;border-radius:12px;pointer-events:none;opacity:0}
 .fc.down.g3 .back::after{box-shadow:0 0 34px 8px var(--hg);will-change:opacity;animation:breathe 1.1s ease-in-out infinite}
 .fc.down.g5 .back::after{box-shadow:0 0 30px 8px #ff4d9d,0 0 50px 14px #ffd43b;will-change:opacity;animation:breathe .9s ease-in-out infinite}
@@ -245,7 +261,7 @@ html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
  .table .acts{bottom:-18px;padding:12px 0 calc(16px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#07070b 35%)}
  .table .acts{flex-wrap:nowrap;gap:8px}
  .table .acts .btn{flex:1 1 0;font-size:15px;min-height:50px;padding:0 4px}
- .table .gain{bottom:70px;padding-top:24px;background:linear-gradient(transparent,#07070b 60%)}
+ .table .gain{font-size:14px;line-height:1.4;bottom:70px;padding-top:24px;background:linear-gradient(transparent,#07070b 60%)}
  .spack .pack{scale:.92}
 }
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
@@ -279,6 +295,7 @@ html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
    <h2 style="font-size:24px">排出率と獲得pt</h2>
    <div id="rates"></div>
    <p class="note" style="margin:8px 0 0">レア度はレビュー件数の順位で決まります（上位1%がLR、4%までUR、12%までSSR、30%までSR、60%までR、残りN）。</p>
+   <p class="note" style="margin:8px 0 0"><b>ゴッドパック</b>：開けるたびに1%の確率で出現。中身が全部SSR以上（SSR 70%・UR 22%・LR 8%）。</p>
   </div>
   <h2 style="font-size:24px;margin-top:24px">履歴</h2>
   <ul class="hist" id="hist"></ul>
@@ -294,6 +311,7 @@ html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
  <div class="big" id="bigR"></div>
  <div class="table" id="table"></div>
  <div class="msg" id="msg"></div>
+ <div class="focus" id="focus"></div>
  <div class="flash" id="flash"></div>
  <button class="skip" id="skip">スキップ ≫</button>
 </div>
@@ -305,7 +323,9 @@ const COL={N:'#9aa0a8',R:'#4dabf7',SR:'#b197fc',SSR:'#f5b301',UR:'#ff5a5a',LR:'#
 const RATE={N:50,R:30,SR:12,SSR:6,UR:1.5,LR:.5};
 const PT={N:2,R:4,SR:10,SSR:20,UR:50,LR:150};
 const PACK_COL={all:'#e8382f',action:'#e8590c',rpg:'#7048e8',shooter:'#2f9e44',survival:'#8d5a2b',strategy:'#1971c2',sim:'#0c8599',indie:'#d6336c',horror:'#495057',coop:'#e67700',rogue:'#5f3dc4'};
-let PACKS=[],G=[],DATA={};
+let PACKS=[],G=[],GI=new Map(),DATA={};
+// games.json は軽量化のためタグ名・評価・画像URLを表やフラグで持っているので、ここで展開する
+const expand=d=>d.cdn?d.games.map(g=>({id:g.id,t:g.t,r:g.r,y:g.y,rev:g.rev,pos:g.pos,rd:d.rd[g.rd]||'',g:g.g.map(i=>d.tags[i]),p:g.p.map(i=>d.packs[i].k),price:g.price,orig:g.orig||g.price,disc:g.disc||0,img:g.im?`${d.cdn}/${g.id}/library_600x900.jpg`:'',head:g.hd?`${d.cdn}/${g.id}/header.jpg`:(g.cap||'')})):d.games;
 const yen=n=>'¥'+n.toLocaleString('ja-JP');
 const priceHTML=g=>g.price===0?'<b class="free">無料</b>':g.disc?`<s>${yen(g.orig)}</s><b class="sale">${yen(g.price)}</b><i class="off">-${g.disc}%</i>`:`<b>${yen(g.price)}</b>`;
 const $=s=>document.getElementById(s);
@@ -341,9 +361,11 @@ const render=()=>{
  $('more').hidden=list.length<=dexN;$('more').textContent=`もっと見る（残り${list.length-dexN}枚）`;
  const pr=rates();
  $('rates').innerHTML=RAR.slice().reverse().map(r=>`<div class="rate"><b style="color:${COL[r]}">${r}</b><div class="bar"><i style="width:${(pr[r]||0)*2}%;background:${COL[r]}"></i></div><span>${pr[r]?+pr[r].toFixed(2)+'%':'—'}</span><span>${PT[r]}pt</span></div>`).join('');
- $('hist').innerHTML=st.hist.length?st.hist.slice(0,40).map(h=>{const g=G.find(x=>x.id===h);return g?`<li><b style="color:${COL[g.r]}">${g.r}</b>${esc(g.t)}</li>`:''}).join(''):'<li>まだ開けていません</li>';
+ $('hist').innerHTML=st.hist.length?st.hist.slice(0,40).map(h=>{const g=GI.get(h);return g?`<li><b style="color:${COL[g.r]}">${g.r}</b>${esc(g.t)}</li>`:''}).join(''):'<li>まだ開けていません</li>';
 };
 const rates=()=>{const p=pool(),has=RAR.filter(r=>p.some(g=>g.r===r)),tot=has.reduce((a,r)=>a+RATE[r],0),o={};has.forEach(r=>o[r]=RATE[r]/tot*100);return o};
+const GOD_RATE=.01,GOD_W={SSR:70,UR:22,LR:8};
+const rollGod=()=>{const p=pool(),rs=Object.keys(GOD_W).filter(r=>p.some(g=>g.r===r));if(!rs.length)return roll();const tot=rs.reduce((a,r)=>a+GOD_W[r],0);let x=Math.random()*tot,r=rs[0];for(const k of rs){if(x<GOD_W[k]){r=k;break}x-=GOD_W[k]}const c=p.filter(g=>g.r===r);return c[Math.floor(Math.random()*c.length)]};
 const roll=min=>{const pr=rates(),p=pool();let rs=Object.keys(pr);if(min)rs=rs.filter(r=>RAR.indexOf(r)>=RAR.indexOf(min));const tot=rs.reduce((a,r)=>a+pr[r],0);let x=Math.random()*tot,r=rs[0];for(const k of rs){if(x<pr[k]){r=k;break}x-=pr[k]}const c=p.filter(g=>g.r===r);return c[Math.floor(Math.random()*c.length)]};
 
 $('packs').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=PACKS.find(x=>x.k===b.dataset.p);
@@ -368,7 +390,10 @@ const SFX=(()=>{let ac,out,rev,on=true;try{on=localStorage.getItem('sp_snd')!=='
   const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type=type;f.Q.value=q||1;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);env(g,t,Math.min(.02,dur/4),v,dur);s.connect(f).connect(g);send(g,wet);s.start(t);s.stop(t+dur+.05)};
  const boom=(t,v)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(38,t+.6);env(g,t,.005,v,.9);o.connect(g);send(g,.2);o.start(t);o.stop(t+1)};
  const pad=(fs,t,dur,v)=>fs.forEach(f=>[-7,7].forEach(dt=>{const o=ac.createOscillator(),g=ac.createGain(),lp=ac.createBiquadFilter();o.type='sawtooth';o.frequency.value=f;o.detune.value=dt;lp.type='lowpass';lp.frequency.setValueAtTime(500,t);lp.frequency.exponentialRampToValueAtTime(3200,t+dur*.4);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.25);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(lp).connect(g);send(g,.5);o.start(t);o.stop(t+dur+.1)}));
- const go=fn=>{if(!on)return;try{init();if(ac.state==='suspended')ac.resume();fn(ac.currentTime+.02)}catch(e){}};
+ // 鳴らし終わって7秒たったら音声処理を止める（無音でも動き続けて電池を使い、スマホが熱くなるため）
+ let idle;const nap=()=>{clearTimeout(idle);idle=setTimeout(()=>{try{ac&&ac.state==='running'&&ac.suspend()}catch(e){}},7000)};
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&ac)try{ac.suspend()}catch(e){}});
+ const go=fn=>{if(!on)return;try{init();if(ac.state==='suspended')ac.resume();fn(ac.currentTime+.02);nap()}catch(e){}};
  const CH={3:[261.6,329.6,392],4:[293.7,370,440,587.3],5:[261.6,329.6,392,493.9,587.3]};
  return{
   get on(){return on},toggle(){on=!on;try{localStorage.setItem('sp_snd',on?'1':'0')}catch(e){}return on},
@@ -392,6 +417,13 @@ const restart=(el,c)=>{el.classList.remove(c);void el.offsetWidth;el.classList.a
 const msg=t=>{$('msg').textContent=t;restart($('msg'),'pop')};
 const TOUCH=matchMedia('(hover:none)').matches;
 const burst=(n,cols)=>{if(TOUCH)n=Math.ceil(n*.4);const s=$('stage');for(let i=0;i<n;i++){const p=document.createElement('i');p.className='pt2';const a=Math.random()*6.28,d=150+Math.random()*450;p.style.cssText=`--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;--pc:${cols[i%cols.length]}`;s.appendChild(p);setTimeout(()=>p.remove(),1500)}};
+const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+// UR以上：カードを中央に大きく出す。タップか1.6秒で戻る（transform/opacityだけの一回きりのアニメ）
+const focus=(g,k)=>new Promise(res=>{const f=$('focus');f.innerHTML=`<div class="fl">${g.r}</div>${card(g)}`;f.className='focus on'+(k>=5?' lr':'');
+ let done=false;const end=()=>{if(done)return;done=true;f.className='focus';f.onclick=null;res()};
+ f.onclick=e=>{if(!e.target.closest('.steam'))end()};setTimeout(end,skip?0:1700)});
+// 数字を0から数え上げる
+const countUp=(el,to)=>{if(!el)return;const t0=performance.now(),d=Math.min(900,300+to*4);const step=t=>{const q=Math.min(1,(t-t0)/d);el.textContent=Math.round(to*(1-(1-q)**3));if(q<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
 const RAINBOW=['#ff4d9d','#ffd43b','#3ee08f','#4dabf7','#b197fc'];
 const glow=r=>$('stage').style.setProperty('--glow',COL[r]);
 
@@ -409,8 +441,11 @@ const waitTear=sp=>new Promise(res=>{
 let busy=false;
 async function open(n){
  if(busy)return;busy=true;skip=false;
- const res=Array.from({length:n},()=>roll());
- if(n===10&&!res.some(g=>RAR.indexOf(g.r)>=2))res[9]=roll('SR');
+ // ゴッドパック：1%で全カードSSR以上（URLに ?god を付けると必ず出る：確認用）
+ const god=Math.random()<GOD_RATE||new URLSearchParams(location.search).has('god');
+ const res=Array.from({length:n},()=>god?rollGod():roll());
+ if(!god&&n===10&&!res.some(g=>RAR.indexOf(g.r)>=2))res[9]=roll('SR');
+ if(god)st.god=(st.god||0)+1;
  const best=res.reduce((a,g)=>Math.max(a,RAR.indexOf(g.r)),0),bestR=RAR[best];
  const gain=res.reduce((a,g)=>a+PT[g.r],0);
  const pre=Promise.all(res.map(g=>new Promise(r=>{const im=new Image();im.onload=im.onerror=r;im.src=g.img||g.head})));
@@ -418,43 +453,54 @@ async function open(n){
  const S=$('stage'),sp=$('spack'),T=$('table'),rays=$('rays');
  S.classList.add('on');document.documentElement.classList.add('lock');T.className='table';T.innerHTML='';rays.className='rays';$('skip').style.display='';
  $('skip').onclick=()=>{skip=true};
- sp.className='spack';sp.innerHTML=packHTML(pack);glow(bestR);void sp.offsetWidth;sp.classList.add('in');SFX.whoosh();
+ sp.className='spack';sp.innerHTML=packHTML(pack);sp.querySelector('.face em').textContent=`Steamゲーム ${n}枚入り`;glow(bestR);void sp.offsetWidth;sp.classList.add('in');SFX.whoosh();
  msg('');await sleep(700);
  // pre-tear hints
- if(best>=3){
+ if(god){
+  await sleep(300);restart($('flash'),'go');sp.classList.add('god','hot');
+  sp.querySelector('.face b').innerHTML='GOD<br>PACK';sp.querySelector('.face span').textContent='ゴッドパック';
+  glow('SSR');rays.classList.add('on','lr');burst(60,RAINBOW);SFX.confirm(5);vib([60,40,60,40,160]);
+  await sleep(1800);
+ }else if(best>=3){
   glow(best>=4&&Math.random()<.5?'SSR':bestR);sp.classList.add('hot');SFX.rumble();
-  msg(best===5?'パックから虹色の光が…！？':'なんだか光が漏れている…！');
   await sleep(900);
  }
- msg(n===1?'点線をなぞって破いてね':'点線をなぞって破いてね（10枚入り）');
+ msg('なぞって引いてね');
  await waitTear(sp);
  SFX.rip();sp.classList.remove('hot');glow(bestR);sp.classList.add('torn');restart($('flash'),'go');
- if(best>=4){msg(best===5?'虹色の光！！LR確定！！':'赤い光！！UR確定！');rays.classList.add('on');if(best===5)rays.classList.add('lr');burst(40,best===5?RAINBOW:[COL[bestR],'#fff']);SFX.confirm(best)}
+ if(best>=4&&!god){msg(best===5?'虹色の光！！LR確定！！':'赤い光！！UR確定！');rays.classList.add('on');if(best===5)rays.classList.add('lr');burst(40,best===5?RAINBOW:[COL[bestR],'#fff']);SFX.confirm(best);vib(best===5?[60,40,160]:[80])}
  else msg('');
  await sleep(best>=4?1300:500);
  sp.classList.add('gone');await Promise.race([pre,new Promise(r=>setTimeout(r,3000))]);await sleep(400);sp.className='spack';
  // deal cards face down
  T.classList.add('on');
- T.innerHTML=`<div class="cards ${n===1?'one':'ten'}">${res.map((g,i)=>{const k=RAR.indexOf(g.r);return`<div class="fc down g${k>=5?5:k>=3?3:k>=2?2:0}" style="--d:${i*70}ms;--hg:${COL[g.r]}" data-i="${i}"><div>${card(g)}<div class="back">GAME</div></div></div>`}).join('')}</div>
+ T.innerHTML=`<div class="cards ${n===1?'one':'ten'}">${res.map((g,i)=>{const k=RAR.indexOf(g.r);return`<div class="fc down g${god?"d":k>=5?5:k>=3?3:k>=2?2:0}" style="--d:${i*70}ms;--hg:${COL[g.r]}" data-i="${i}"><div>${card(g)}<div class="back">GAME</div></div></div>`}).join('')}</div>
  <div class="acts" id="acts"><button class="btn" data-a="all">${n===1?'めくる':'全部めくる'}</button></div>`;
- msg(n===1?'カードをタップしてめくろう':'タップで1枚ずつめくれる');
+ msg('');
  res.forEach((_,i)=>setTimeout(()=>SFX.deal(),150+i*70));
  T.classList.add('dealing');setTimeout(()=>T.classList.remove('dealing'),n*70+600);
  const fcs=[...T.querySelectorAll('.fc')];let left=n;
- let ended=false;
+ let ended=false,fxUntil=0,fxBest=-1;
+ // 派手な演出（フラッシュ・光線・大文字・紙吹雪・ファンファーレ）は1.3秒に1回まで。
+ // その間にめくったカードは、より高いレアのときだけ演出を出し直し、それ以外は音と小さなキラキラだけ（重なるとちらつくため）
  const flip=async(el)=>{if(!el.classList.contains('down')||el.dataset.f)return;el.dataset.f=1;left--;
   el.classList.add('flipping');await new Promise(r=>setTimeout(r,160));el.classList.remove('down','flipping');
-  const g=res[+el.dataset.i],k=RAR.indexOf(g.r);k>=3?SFX.big(k):k===2?SFX.sr():SFX.flip(k);
-  if(k>=3){glow(g.r);restart($('flash'),'go');rays.classList.add('on');rays.classList.toggle('lr',k===5);burst([0,0,0,40,80,140][k],k===5?RAINBOW:[COL[g.r],'#fff']);const b=$('bigR');b.textContent=g.r;restart(b,'go')}
-  else if(k===2)burst(14,[COL.SR,'#fff']);
+  const g=res[+el.dataset.i],k=RAR.indexOf(g.r),now=performance.now(),full=k>=3&&(now>fxUntil||k>fxBest);
+  if(full){fxUntil=now+1300;fxBest=k;SFX.big(k);glow(g.r);if(!god)restart($('flash'),'go');rays.classList.add('on');rays.classList.toggle('lr',k===5||god);burst([0,0,0,40,80,140][k],k===5?RAINBOW:[COL[g.r],'#fff']);
+   vib(k>=5?[60,40,60,40,220]:k>=4?[50,30,140]:[60]);
+   if(k>=4){if(left===0)fxUntil=0;await focus(g,k)}else{const b=$('bigR');b.textContent=g.r;restart(b,'go')}}
+  else if(k>=3){SFX.sr();burst(10,[COL[g.r],'#fff'])}
+  else k===2?SFX.sr():SFX.flip(k);
+  if(k===2)burst(14,[COL.SR,'#fff']);
   if(left===0)finish()};
  const finish=()=>{if(ended)return;ended=true;msg('');$('skip').style.display='none';
-  $('acts').outerHTML=`<p class="gain">+${gain}pt 獲得（合計 ${st.pt}pt）</p><div class="acts"><button class="btn" data-a="1">もう1パック</button><button class="btn hot" data-a="10">10パック</button><button class="btn" data-a="x">閉じる</button></div>`;
-  busy=false;render()};
+  const hi=res.filter(g=>RAR.indexOf(g.r)>=3).length;
+  $('acts').outerHTML=`<p class="gain">${god?'<b class="godt">GOD PACK！</b> ':''}${hi>1?`SSR以上×${hi}！ `:''}+<span id="gn">0</span>pt（合計 ${st.pt}pt）</p><div class="acts"><button class="btn" data-a="1">もう1パック</button><button class="btn hot" data-a="10">10パック</button><button class="btn" data-a="x">閉じる</button></div>`;
+  countUp($('gn'),gain);busy=false;render()};
  T.onclick=async e=>{const a=e.target.closest('[data-a]');const fc=e.target.closest('.fc');
   if(fc&&fc.classList.contains('down')){flip(fc);return}
   if(!a)return;
-  if(a.dataset.a==='all'){a.disabled=true;for(const el of fcs){if(el.classList.contains('down')){flip(el);await new Promise(r=>setTimeout(r,skip?30:RAR.indexOf(res[+el.dataset.i].r)>=3?900:180))}}}
+  if(a.dataset.a==='all'){a.disabled=true;for(const el of fcs){if(el.classList.contains('down')){const k=RAR.indexOf(res[+el.dataset.i].r);await flip(el);await new Promise(r=>setTimeout(r,skip?30:god?320:k>=3?650:180))}}}
   else if(a.dataset.a==='x'){S.classList.remove('on');document.documentElement.classList.remove('lock')}
   else open(+a.dataset.a)};
  $('skip').onclick=()=>{skip=true;fcs.forEach(el=>{if(el.classList.contains('down')&&!el.dataset.f){el.dataset.f=1;el.classList.remove('down');left--}});if(left<=0)finish()};
@@ -462,7 +508,7 @@ async function open(n){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!busy){$('stage').classList.remove('on');document.documentElement.classList.remove('lock')}});
 $('b1').addEventListener('click',()=>G.length&&open(1));
 $('b10').addEventListener('click',()=>G.length&&open(10));
-fetch('games.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>{DATA=d;G=d.games;
+fetch('games.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>{DATA=d;G=expand(d);GI=new Map(G.map(g=>[g.id,g]));
  PACKS=[{k:'all',n:'全ジャンル',cost:0},...d.packs.map(p=>({k:p.k,n:p.n,cost:100}))].map(p=>({...p,c:PACK_COL[p.k]||'#e8382f'}));
  pack=PACKS.find(p=>p.k===st.cur&&st.unl.includes(p.k))||PACKS[0];render()}).catch(()=>{$('lead').textContent='games.json を読み込めませんでした。npm run data でデータを作ってから npm start で開いてください。'});
 }
