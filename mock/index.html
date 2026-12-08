@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Steamゲームパック</title>
+<meta name="claude:search" content="Steamのゲームがランダムで出るカードパック開封ゲームのモック。銀色のパックを指でなぞって破くと、レア度に応じて光が漏れ、カードをめくるとLRやURの派手な演出でゲームカードが登場する。ジャンル別パック、ポイント、図鑑、履歴がある。カードには価格とSteamストアへのリンクが付く。トレーディングカードのホログラム箔パック開封風。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: カードショップのレジ横で、買ったパックをその場で破る高揚感
+   IDEA: 銀箔のブースターパック。なぞって破り、裏向きのカードをめくる
+   PICTURE: CSSで描いた箔押しパック（光が走る）＋全画面の開封ステージ
+   COLOUR and TYPE: 漆黒の台と銀箔、パックごとの色、レア度色 N灰 R青 SR紫 SSR金 UR赤 LR虹。Dela Gothic One + Zen Kaku Gothic New
+   LAYOUT: 上部にパックと開封ボタン、下に図鑑と排出率。760px以下は縦積み */
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ef,#131318);--ink:light-dark(#17171b,#f1f1f4);--sub:light-dark(#5c5c66,#a8a8b3);--card:light-dark(#fff,#1e1e25);--line:light-dark(#dcd9d4,#2e2e38);--pk:#e8382f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.disp{font-family:"Dela Gothic One","Zen Kaku Gothic New",sans-serif;font-weight:400;line-height:1.05;margin:0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:#121217;color:#fff;background-image:radial-gradient(ellipse at 70% 40%,color-mix(in srgb,var(--pk) 45%,transparent),transparent 60%)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}
+h1{font-size:clamp(36px,6vw,62px);text-wrap:balance}
+.lead{font-size:17px;max-width:30em;color:#d6d6de;margin:14px 0 20px}
+.stats{display:flex;gap:24px;flex-wrap:wrap;margin-bottom:18px}
+.stats b{display:block;font-family:"Dela Gothic One";font-size:28px;font-weight:400}
+.stats span{font-size:13px;color:#b9b9c4}
+.packs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.pchip{font:inherit;font-size:14px;font-weight:700;min-height:42px;padding:0 14px;border-radius:10px;border:2px solid #3a3a46;background:#1d1d25;color:#fff;cursor:pointer;display:flex;align-items:center;gap:6px}
+.pchip i{width:12px;height:12px;border-radius:3px;background:var(--c)}
+.pchip[aria-pressed=true]{border-color:#fff;background:#2b2b36}
+.pchip small{color:#ffd43b;font-size:13px}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{font:inherit;font-weight:700;font-size:17px;min-height:52px;padding:0 26px;border-radius:12px;border:0;background:#fff;color:#17171b;cursor:pointer;box-shadow:0 5px 0 #8d8d99;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #8d8d99}
+.btn.hot{background:#ffd43b;box-shadow:0 5px 0 #b38a00}
+.btn:focus-visible,.pchip:focus-visible,.chip:focus-visible{outline:3px solid #4dabf7;outline-offset:3px}
+/* pack */
+.pack{position:relative;width:240px;height:350px;--c:var(--pk);filter:drop-shadow(0 24px 30px rgba(0,0,0,.5));touch-action:none;user-select:none}
+.pack{--mx:50%;--my:30%;transition:transform .25s ease-out;transform-style:preserve-3d}
+/* foil: metallic base in pack colour + pillow shading */
+.pack .pt,.pack .pb{position:absolute;left:0;right:0;overflow:hidden;background:
+ linear-gradient(90deg,rgba(0,0,0,.45),transparent 9%,transparent 91%,rgba(0,0,0,.45)),
+ linear-gradient(115deg,color-mix(in srgb,var(--c) 55%,#000),var(--c) 22%,color-mix(in srgb,var(--c) 35%,#fff) 40%,var(--c) 52%,color-mix(in srgb,var(--c) 50%,#000) 72%,color-mix(in srgb,var(--c) 70%,#fff) 92%)}
+.pack .pt{top:0;height:52px;transition:transform .6s cubic-bezier(.3,.8,.4,1),opacity .6s;
+ -webkit-mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/9px 6px repeat-x,linear-gradient(#000 0 0) bottom/100% calc(100% - 6px) no-repeat;
+ mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/9px 6px repeat-x,linear-gradient(#000 0 0) bottom/100% calc(100% - 6px) no-repeat}
+.pack .pb{top:52px;bottom:0;
+ -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/9px 6px repeat-x,linear-gradient(#000 0 0) top/100% calc(100% - 6px) no-repeat;
+ mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/9px 6px repeat-x,linear-gradient(#000 0 0) top/100% calc(100% - 6px) no-repeat}
+/* crimped heat-seal ridges */
+.pack .pt::before,.pack .pb::after{content:"";position:absolute;left:0;right:0;height:22px;z-index:1;background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 1px,rgba(0,0,0,.28) 1px 3px,transparent 3px 5px),linear-gradient(rgba(0,0,0,.15),rgba(255,255,255,.12))}
+.pack .pt::before{top:0}.pack .pb::after{bottom:0}
+/* holographic rainbow + specular highlight follow the pointer */
+.holo{position:absolute;inset:0;pointer-events:none;z-index:2;mix-blend-mode:color-dodge;opacity:.55;
+ background:repeating-linear-gradient(115deg,#ff3d8b 0,#ffcf3d 7%,#3dffa5 14%,#3dc8ff 21%,#a35dff 28%,#ff3d8b 35%),
+ repeating-radial-gradient(circle at 30% 30%,rgba(255,255,255,.35) 0 1px,transparent 1px 7px);
+ background-size:260% 260%,22px 22px;background-position:var(--mx) var(--my),0 0;filter:saturate(1.2) brightness(.75)}
+.spec{position:absolute;inset:0;pointer-events:none;z-index:3;mix-blend-mode:overlay;background:radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.95),rgba(255,255,255,.2) 25%,transparent 55%)}
+.face{position:absolute;inset:14px 16px 32px;border-radius:12px;border:2px solid rgba(255,255,255,.6);box-shadow:inset 0 0 0 4px rgba(0,0,0,.18),0 0 0 2px rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:12px;overflow:hidden;
+ background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.4),transparent 42%),repeating-conic-gradient(from 0deg at 50% 40%,rgba(255,255,255,.14) 0 5deg,transparent 5deg 11deg),linear-gradient(160deg,transparent,rgba(0,0,0,.35))}
+.face b{font-family:"Dela Gothic One";font-size:38px;font-weight:400;line-height:.95;position:relative;background:linear-gradient(180deg,#fff 0,#fff6d6 40%,#d4a62a 52%,#fff2c4 70%,#b8860b);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.6)) drop-shadow(0 0 6px rgba(0,0,0,.35))}
+.face span{position:relative;font-weight:700;font-size:15px;margin-top:10px;background:linear-gradient(#2a2a33,#0e0e13);border:1px solid rgba(255,255,255,.5);padding:2px 12px;border-radius:99px}
+.face em{position:relative;font-style:normal;font-size:13px;margin-top:14px;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.shine{position:absolute;inset:0;z-index:3;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.7) 50%,transparent 62%);background-size:300% 100%;animation:shine 3.6s ease-in-out infinite;pointer-events:none;mix-blend-mode:soft-light}
+@keyframes shine{0%{background-position:120% 0}60%,100%{background-position:-60% 0}}
+.cut{position:absolute;left:4px;right:4px;top:46px;height:3px;border-top:2px dashed rgba(0,0,0,.4);z-index:2}
+.cut i{display:block;height:4px;margin-top:-3px;width:0;background:#fff;box-shadow:0 0 10px #fff,0 0 20px var(--glow)}
+.heroPack{margin:0 auto;animation:float 4s ease-in-out infinite;transform-origin:50% 60%}
+@keyframes float{50%{transform:translateY(-10px) rotate(-2deg)}}
+/* sections */
+.grid2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:32px}
+h2{font-size:30px;margin-bottom:6px}
+.note{color:var(--sub);font-size:14px;margin:0 0 16px}
+.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.rates{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:18px}
+.rate{display:grid;grid-template-columns:44px minmax(0,1fr) 52px 48px;gap:10px;align-items:center;margin:9px 0;font-size:14px}
+.rate span{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%}
+.hist{list-style:none;padding:0;margin:14px 0 0;font-size:14px;max-height:260px;overflow:auto}
+.hist li{display:flex;gap:8px;padding:5px 0;border-top:1px solid var(--line)}
+.hist li b{flex:none;width:40px}
+/* game card */
+.gc{position:relative;border-radius:12px;overflow:hidden;background:#111;border:3px solid var(--rc);aspect-ratio:5/7;display:flex;flex-direction:column;color:#fff;text-decoration:none}
+.gc .art{flex:1;position:relative;background:var(--art);display:flex;align-items:flex-end;padding:10px;overflow:hidden}
+.gc .art::before{content:attr(data-ini);position:absolute;right:-4%;top:-6%;font-family:"Dela Gothic One";font-size:5.5em;opacity:.22;line-height:1}
+.gc .t{font-weight:700;font-size:15px;line-height:1.25;text-shadow:0 2px 6px rgba(0,0,0,.7);position:relative}
+.gc .meta{font-size:13px;padding:6px 10px 2px;display:flex;justify-content:space-between;gap:6px;color:#c9c9d3}
+.buy{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 8px 8px;flex-wrap:wrap}
+.price{display:flex;align-items:baseline;gap:5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.price b{font-size:16px}.price s{font-size:13px;color:#9a9aa6}.price .sale{color:#a3e635}.price .free{color:#4dabf7}
+.price .off{font-style:normal;font-size:13px;font-weight:700;background:#4c6b22;color:#d9f99d;padding:0 5px;border-radius:4px}
+.steam{font-size:13px;font-weight:700;color:#fff;text-decoration:none;background:linear-gradient(90deg,#1a9fff,#2a5ed8);padding:6px 10px;border-radius:6px;white-space:nowrap}
+.steam:hover{filter:brightness(1.15)}.steam:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.one .price b{font-size:22px}.one .steam{font-size:15px;padding:9px 14px}
+.gc .rb{position:absolute;left:8px;top:8px;font-family:"Dela Gothic One";font-size:14px;padding:1px 9px;border-radius:6px;background:var(--rc);color:#111;z-index:1}
+.gc.SSR .art::after,.gc.UR .art::after,.gc.LR .art::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.45) 48%,transparent 62%);background-size:300% 100%;animation:shine 2.4s infinite}
+.gc.LR{border-color:#fff;box-shadow:inset 0 0 0 2px #ff4d9d}
+.gc.LR .art{background:var(--art),linear-gradient(90deg,#ff4d9d,#ffd43b,#3ee08f,#4dabf7,#b197fc)}
+.gc.LR .rb{background:linear-gradient(90deg,#ff4d9d,#ffd43b,#3ee08f,#4dabf7);animation:hue 2s linear infinite}
+.gc.locked{filter:grayscale(1) brightness(.45)}
+.cnt{position:absolute;right:8px;top:8px;background:rgba(0,0,0,.6);font-size:13px;padding:0 8px;border-radius:9px;z-index:1}
+@keyframes hue{to{filter:hue-rotate(360deg)}}
+/* stage */
+.stage{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:radial-gradient(circle,#25222f,#06060a 70%);overflow:hidden;color:#fff}
+.stage.on{display:grid}
+.rays{position:absolute;width:220vmax;height:220vmax;left:50%;top:50%;margin:-110vmax 0 0 -110vmax;background:repeating-conic-gradient(var(--glow) 0 6deg,transparent 6deg 18deg);opacity:0;-webkit-mask:radial-gradient(circle,#000 0,transparent 45%);mask:radial-gradient(circle,#000 0,transparent 45%);animation:rot 14s linear infinite;transition:opacity .4s;pointer-events:none}
+.rays.on{opacity:.55}
+.rays.lr{background:repeating-conic-gradient(#ff4d9d 0 6deg,transparent 6deg 12deg,#ffd43b 12deg 18deg,transparent 18deg 24deg,#4dabf7 24deg 30deg,transparent 30deg 36deg)}
+@keyframes rot{to{transform:rotate(360deg)}}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
+.flash.go{animation:fl .7s ease-out}
+@keyframes fl{0%{opacity:1}100%{opacity:0}}
+.spack{position:absolute;display:none}
+.spack.in{display:block;animation:packin .7s cubic-bezier(.3,1.3,.6,1)}
+.spack.hot .pack{animation:tremble .18s infinite}
+.spack.hot .pack .pb,.spack.hot .pack .pt{box-shadow:0 0 30px 6px var(--glow),0 0 80px 10px var(--glow)}
+.spack.gone{animation:packout .6s ease-in forwards}
+.spack.torn .pt{transform:translate(160px,-220px) rotate(40deg);opacity:0}
+.spack.torn .pb::before{content:"";position:absolute;left:10%;right:10%;top:-30px;height:60px;background:radial-gradient(ellipse,var(--glow),transparent 70%);z-index:3}
+@keyframes packin{0%{transform:translateY(80vh) rotate(15deg)}100%{transform:none}}
+@keyframes packout{to{transform:translateY(90vh) rotate(-8deg);opacity:0}}
+@keyframes tremble{25%{transform:translate(-2px,1px) rotate(-1deg)}75%{transform:translate(2px,-1px) rotate(1deg)}}
+.msg{position:absolute;bottom:9%;left:0;right:0;text-align:center;font-family:"Dela Gothic One";font-size:clamp(20px,4.6vw,34px);text-shadow:0 0 18px var(--glow);pointer-events:none;padding:0 16px}
+.msg.pop{animation:pop .5s}
+@keyframes pop{0%{transform:scale(2.2);opacity:0}100%{transform:none;opacity:1}}
+.big{position:absolute;font-family:"Dela Gothic One";font-size:clamp(70px,18vw,170px);color:var(--glow);text-shadow:0 0 30px var(--glow),0 6px 0 #000;opacity:0;pointer-events:none;z-index:3}
+.big.go{animation:bigr 1.2s ease-out forwards}
+@keyframes bigr{0%{transform:scale(3);opacity:0}25%{transform:scale(1);opacity:1}75%{opacity:1}100%{transform:scale(.9);opacity:0}}
+.pt2{position:absolute;left:50%;top:50%;width:10px;height:10px;border-radius:2px;background:var(--pc);animation:burst 1.4s ease-out forwards;pointer-events:none;z-index:2}
+@keyframes burst{to{transform:translate(var(--x),var(--y)) rotate(720deg);opacity:0}}
+.table{position:relative;display:none;width:min(1000px,94vw);max-height:84vh;overflow:auto;padding:16px 10px}
+.table.on{display:block}
+.cards{display:grid;gap:12px;justify-content:center}
+.cards.one{grid-template-columns:min(300px,74vw)}
+.cards.ten{grid-template-columns:repeat(5,minmax(0,170px))}
+.fc{perspective:900px;cursor:pointer;animation:deal .5s cubic-bezier(.3,1.3,.6,1) backwards;animation-delay:var(--d)}
+@keyframes deal{0%{transform:translateY(60vh) scale(.5);opacity:0}}
+.fc>div{position:relative;transition:transform .55s;transform-style:preserve-3d}
+.fc.down>div{transform:rotateY(180deg)}
+.fc .gc{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.back{position:absolute;inset:0;border-radius:12px;transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;border:3px solid #fff;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.25) 0 18%,transparent 19%),repeating-linear-gradient(45deg,#2b2b38 0 10px,#22222d 10px 20px);display:grid;place-items:center;font-family:"Dela Gothic One";font-size:20px}
+.fc.down.g2 .back{box-shadow:0 0 18px 2px var(--hg)}
+.fc.down.g3 .back{box-shadow:0 0 28px 8px var(--hg);animation:tremble .25s infinite}
+.fc.down.g5 .back{animation:tremble .18s infinite,hue 1.5s linear infinite;box-shadow:0 0 34px 10px #ff4d9d}
+.fc:not(.down) .gc{animation:popc .45s}
+@keyframes popc{50%{transform:scale(1.08)}}
+.one .gc{font-size:20px}.one .gc .t{font-size:22px}
+.acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.gain{text-align:center;color:#ffd43b;font-weight:700;margin-top:10px}
+.skip{position:absolute;right:16px;top:16px;z-index:5;font:inherit;font-weight:700;color:#fff;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.4);border-radius:999px;min-height:44px;padding:0 18px;cursor:pointer}
+footer{color:var(--sub);font-size:13px}
+@media(max-width:760px){.hero .wrap,.grid2{grid-template-columns:minmax(0,1fr)}.cards.ten{grid-template-columns:repeat(3,minmax(0,1fr))}.heroPack{transform:scale(.8)}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<section class="band hero">
+ <div class="wrap">
+  <div>
+   <h1>Steam<br>ゲームパック</h1>
+   <p class="lead">パックをなぞって破れば、次に遊ぶゲームが1枚。破る前から光が漏れていたら…アツい。</p>
+   <div class="stats"><div><b id="sPt">0pt</b><span>ポイント</span></div><div><b id="sPulls">0</b><span>開封した枚数</span></div><div><b id="sDex">0/0</b><span>図鑑</span></div></div>
+   <div class="packs" id="packs"></div>
+   <div class="btns"><button class="btn" id="b1">1パック開ける</button><button class="btn hot" id="b10">10パック開ける（SR以上1枚確定）</button><button class="pchip" id="snd" style="align-self:center"></button></div>
+  </div>
+  <div id="heroPack"></div>
+ </div>
+</section>
+
+<section class="band"><div class="wrap grid2">
+ <div>
+  <h2>図鑑</h2>
+  <p class="note">引いたゲームが集まる。「Steamで見る」でストアページへ。</p>
+  <div class="filters" id="filters"></div>
+  <div class="dex" id="dex"></div>
+ </div>
+ <aside>
+  <div class="rates">
+   <h2 style="font-size:24px">排出率と獲得pt</h2>
+   <div id="rates"></div>
+   <p class="note" style="margin:8px 0 0">レア度は名作度・人気による独断と偏見。ジャンルパックでは、そのジャンルにないレア度を除いて配分し直します。</p>
+  </div>
+  <h2 style="font-size:24px;margin-top:24px">履歴</h2>
+  <ul class="hist" id="hist"></ul>
+  <button class="chip" id="reset" style="margin-top:12px">記録をリセット</button>
+ </aside>
+</div></section>
+
+<footer class="band"><div class="wrap">モック版：収録 <span id="nGames"></span> 本・データ集計日 <span id="dDate"></span>（1日1回更新の想定。価格は見本の値で、実際の価格とは異なります）。ゲーム画像はこのページでは読み込めないため、色とタイトルで代用しています。Valve / Steam とは関係のないファンメイドです。</div></footer>
+
+<div class="stage" id="stage">
+ <div class="rays" id="rays"></div>
+ <div class="spack" id="spack"></div>
+ <div class="big" id="bigR"></div>
+ <div class="table" id="table"></div>
+ <div class="msg" id="msg"></div>
+ <div class="flash" id="flash"></div>
+ <button class="skip" id="skip">スキップ ≫</button>
+</div>
+
+<script>
+{
+const RAR=['N','R','SR','SSR','UR','LR'];
+const COL={N:'#9aa0a8',R:'#4dabf7',SR:'#b197fc',SSR:'#f5b301',UR:'#ff5a5a',LR:'#ff4d9d'};
+const RATE={N:50,R:30,SR:12,SSR:6,UR:1.5,LR:.5};
+const PT={N:2,R:4,SR:10,SSR:20,UR:50,LR:150};
+const PACKS=[{k:'all',n:'全ジャンル',c:'#e8382f',re:null,cost:0},{k:'fps',n:'シューター',c:'#2f9e44',re:/FPS|シューター|バトロワ|ランアンド|PvP/,cost:100},{k:'rpg',n:'RPG',c:'#7048e8',re:/RPG|ハクスラ/,cost:100},{k:'surv',n:'サバイバル・クラフト',c:'#e8590c',re:/サバイバル|サンドボックス|自動化|ホラー/,cost:100},{k:'strat',n:'ストラテジー・シム',c:'#1971c2',re:/ストラテジー|戦略|街づくり|シム|シミュ|コロニー|タワー|農業/,cost:100}];
+const RAW=`1245620|ELDEN RING|アクションRPG|2022|LR
+1086940|Baldur's Gate 3|RPG|2023|LR|7600|0
+620|Portal 2|パズル|2011|LR|1010|0
+220|Half-Life 2|FPS|2004|LR|1010|0
+292030|ウィッチャー3 ワイルドハント|オープンワールドRPG|2015|UR|4800|0
+1174180|Red Dead Redemption 2|オープンワールド|2019|UR|8800|0
+367520|Hollow Knight|メトロイドヴァニア|2017|UR|1580|0
+753640|Outer Wilds|探索アドベンチャー|2020|UR|2480|0
+814380|SEKIRO|アクション|2019|UR|7590|0
+105600|Terraria|サンドボックス|2011|UR|980|0
+1091500|Cyberpunk 2077|オープンワールドRPG|2020|SSR|6800|50
+271590|Grand Theft Auto V|オープンワールド|2015|SSR|3480|0
+413150|Stardew Valley|農業シム|2016|SSR|1480|30
+1145360|Hades|ローグライト|2020|SSR|2570|60
+646570|Slay the Spire|デッキ構築|2019|SSR|2570|75
+504230|Celeste|アクション|2018|SSR|2050|0
+391540|UNDERTALE|RPG|2015|SSR|980|0
+427520|Factorio|自動化|2020|SSR|3800|0
+582010|モンスターハンター：ワールド|ハンティング|2018|SSR|4990|0
+1687950|ペルソナ5 ザ・ロイヤル|JRPG|2022|SSR|7678|0
+524220|NieR:Automata|アクションRPG|2017|SSR|4378|0
+1593500|God of War|アクション|2022|SSR|5980|0
+2358720|黒神話：悟空|アクションRPG|2024|SSR|7678|0
+1092790|Inscryption|カードゲーム|2021|SSR|2050|0
+2379780|Balatro|デッキ構築|2024|SSR|1680|0
+374320|DARK SOULS III|アクションRPG|2016|SSR|6600|0
+2050650|バイオハザード RE:4|サバイバルホラー|2023|SSR|4990|0
+1888160|ARMORED CORE VI|メカアクション|2023|SSR|6600|0
+553850|HELLDIVERS 2|協力シューター|2024|SSR|4990|0
+294100|RimWorld|コロニーシム|2018|SSR|3600|0
+730|Counter-Strike 2|FPS|2023|SR|0|0
+570|Dota 2|MOBA|2013|SR|0|0
+1172470|Apex Legends|バトロワ|2020|SR|0|0
+892970|Valheim|サバイバル|2021|SR|2050|0
+1623730|Palworld|サバイバル|2024|SR|3400|0
+1145350|Hades II|ローグライト|2025|SR|3400|0
+548430|Deep Rock Galactic|協力シューター|2020|SR|3080|0
+1426210|It Takes Two|協力アクション|2021|SR|4400|50
+1966720|Lethal Company|協力ホラー|2023|SR|1000|0
+264710|Subnautica|海洋サバイバル|2018|SR|3090|0
+268910|Cuphead|ランアンドガン|2017|SR|2050|0
+588650|Dead Cells|ローグヴァニア|2018|SR|2480|0
+1794680|Vampire Survivors|ローグライト|2022|SR|600|30
+1364780|ストリートファイター6|格闘|2023|SR|7990|0
+489830|Skyrim Special Edition|オープンワールドRPG|2016|SR|4378|0
+2246340|モンスターハンターワイルズ|ハンティング|2025|SR|9878|0
+2215430|Ghost of Tsushima|アクション|2024|SR|7590|0
+990080|ホグワーツ・レガシー|オープンワールドRPG|2023|SR|8778|0
+1868140|DAVE THE DIVER|海洋アドベンチャー|2023|SR|2400|0
+526870|Satisfactory|自動化|2024|SR|4000|0
+1332010|Stray|アドベンチャー|2022|SR|3500|0
+1850570|DEATH STRANDING|アクション|2022|SR|4400|0
+4000|Garry's Mod|サンドボックス|2006|SR|1010|0
+550|Left 4 Dead 2|協力FPS|2009|SR|1010|0
+1150690|OMORI|RPG|2020|SR|2050|0
+546560|Half-Life: Alyx|VR FPS|2020|SR|6200|0
+289070|シヴィライゼーション VI|ストラテジー|2016|SR|6380|0
+440|Team Fortress 2|FPS|2007|R|0|0
+578080|PUBG: BATTLEGROUNDS|バトロワ|2017|R|0|0
+252490|Rust|サバイバル|2018|R|4300|0
+945360|Among Us|人狼|2018|R|530|0
+359550|レインボーシックス シージ|タクティカルFPS|2015|R|2200|0
+230410|Warframe|アクションシューター|2013|R|0|0
+1085660|Destiny 2|FPS|2019|R|0|0
+381210|Dead by Daylight|非対称ホラー|2016|R|2480|0
+322330|Don't Starve Together|サバイバル|2016|R|1480|0
+255710|Cities: Skylines|街づくり|2015|R|3080|80
+739630|Phasmophobia|協力ホラー|2020|R|1700|0
+1172620|Sea of Thieves|海賊アドベンチャー|2020|R|4378|0
+377160|Fallout 4|オープンワールドRPG|2015|R|2800|75
+1551360|Forza Horizon 5|レース|2021|R|7678|0
+1778820|鉄拳8|格闘|2024|R|8778|0
+1384160|GUILTY GEAR -STRIVE-|格闘|2021|R|4990|0
+281990|Stellaris|宇宙ストラテジー|2016|R|4480|0
+1158310|Crusader Kings III|ストラテジー|2020|R|5000|0
+960090|Bloons TD 6|タワーディフェンス|2018|R|1400|0
+2767030|Marvel Rivals|ヒーローシューター|2024|R|0|0
+2073850|THE FINALS|FPS|2023|R|0|0
+1326470|Sons Of The Forest|サバイバルホラー|2024|R|3400|0
+1203620|Enshrouded|サバイバルRPG|2024|R|2300|0
+1290000|PowerWash Simulator|シミュレーター|2022|R|2600|0
+1097150|Fall Guys|パーティー|2022|R|0|0
+250900|The Binding of Isaac: Rebirth|ローグライク|2014|R|1480|0
+2357570|Overwatch 2|ヒーローシューター|2023|N|0|0
+1599340|Lost Ark|MMORPG|2022|N|0|0
+1203220|NARAKA: BLADEPOINT|バトロワ|2021|N|0|0
+236390|War Thunder|戦闘シム|2013|N|0|0
+251570|7 Days to Die|サバイバル|2024|N|4600|0
+218620|PAYDAY 2|協力FPS|2013|N|1010|90
+1260320|Party Animals|パーティー|2023|N|2800|0
+1517290|Battlefield 2042|FPS|2021|N|6000|0
+1449850|遊戯王 マスターデュエル|カードゲーム|2022|N|0|0
+239140|Dying Light|ゾンビサバイバル|2015|N|1980|0
+1240440|Halo Infinite|FPS|2021|N|0|0
+1062090|Timberborn|街づくり|2021|N|3400|0
+1971870|Mortal Kombat 1|格闘|2023|N|8360|0
+1716740|Starfield|宇宙RPG|2023|N|8778|0
+594650|Hunt: Showdown|PvPvEシューター|2019|N|3300|0
+394360|Hearts of Iron IV|戦略|2016|N|4980|0
+242760|The Forest|サバイバルホラー|2018|N|2050|0
+238960|Path of Exile|ハクスラ|2013|N|0|0
+1142710|Total War: WARHAMMER III|ストラテジー|2022|N|7700|0
+1468810|鬼谷八荒|オープンワールドRPG|2021|N`;
+const G=RAW.trim().split('\n').map(l=>{const[id,t,g,y,r,price,disc]=l.split('|');return{id,t,g,y,r,price:+price,disc:+disc}});
+// 本番では1日1回の集計で作る games.json をそのまま差し替える想定（price=円, disc=割引率%）
+const DATA_DATE='2026-12-08';
+const yen=n=>'¥'+n.toLocaleString('ja-JP');
+const priceHTML=g=>g.price===0?'<b class="free">無料</b>':g.disc?`<s>${yen(g.price)}</s><b class="sale">${yen(Math.round(g.price*(100-g.disc)/100))}</b><i class="off">-${g.disc}%</i>`:`<b>${yen(g.price)}</b>`;
+const $=s=>document.getElementById(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let st={pt:0,pulls:0,own:{},hist:[],unl:['all']};
+try{const s=JSON.parse(localStorage.getItem('steampack')||'null');if(s)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('steampack',JSON.stringify(st))}catch(e){}};
+let pack=PACKS[0];
+const pool=()=>G.filter(g=>!pack.re||pack.re.test(g.g));
+
+const FX='<div class="holo"></div><div class="spec"></div><div class="shine"></div>';
+const packHTML=p=>`<div class="pack" style="--c:${p.c}"><div class="pt">${FX}</div><div class="pb"><div class="face"><b>GAME<br>PACK</b><span>${esc(p.n)}</span><em>Steamゲーム 1枚入り</em></div>${FX}</div><div class="cut"><i></i></div></div>`;
+// tilt + holo follow pointer (mouse hover or finger drag)
+document.addEventListener('pointermove',e=>{for(const pk of document.querySelectorAll('.pack')){const r=pk.getBoundingClientRect();if(!r.width)continue;
+ const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height,near=x>-.3&&x<1.3&&y>-.3&&y<1.3;
+ if(near){const cx=Math.min(1,Math.max(0,x)),cy=Math.min(1,Math.max(0,y));pk.style.setProperty('--mx',cx*100+'%');pk.style.setProperty('--my',cy*100+'%');pk.style.transform=`perspective(900px) rotateY(${(cx-.5)*22}deg) rotateX(${(.5-cy)*16}deg)`}
+ else{pk.style.transform='';pk.style.setProperty('--mx','50%');pk.style.setProperty('--my','30%')}}});
+const art=g=>{const h=(parseInt(g.id)*137)%360;return`linear-gradient(150deg,hsl(${h} 70% 45%),hsl(${(h+50)%360} 60% 20%))`};
+const card=(g,dex)=>{const own=st.own[g.id]||0,lock=dex&&!own;return`<div class="gc ${g.r}${lock?' locked':''}" style="--rc:${COL[g.r]};--art:${art(g)}"><span class="rb">${g.r}</span>${dex&&own?`<span class="cnt">×${own}</span>`:''}<div class="art" data-ini="${esc(g.t.slice(0,2))}"><div class="t">${lock?'？？？':esc(g.t)}</div></div><div class="meta"><span>${esc(g.g)}</span><span>${esc(g.y)}</span></div>${lock?'':`<div class="buy"><span class="price">${priceHTML(g)}</span><a class="steam" href="https://store.steampowered.com/app/${esc(g.id)}/" target="_blank" rel="noopener">Steamで見る ↗</a></div>`}</div>`};
+
+let filt='ALL';
+const render=()=>{
+ const got=G.filter(g=>st.own[g.id]).length;
+ $('sPt').textContent=st.pt+'pt';$('sPulls').textContent=st.pulls;$('sDex').textContent=`${got}/${G.length}`;$('nGames').textContent=G.length;$('dDate').textContent=DATA_DATE;
+ document.documentElement.style.setProperty('--pk',pack.c);
+ $('heroPack').innerHTML=`<div class="heroPack" style="width:240px">${packHTML(pack)}</div>`;
+ $('packs').innerHTML=PACKS.map(p=>{const u=st.unl.includes(p.k);return`<button class="pchip" data-p="${p.k}" aria-pressed="${p===pack}" style="--c:${p.c}"><i></i>${esc(p.n)}${u?'':`<small>🔒${p.cost}pt</small>`}</button>`}).join('');
+ $('filters').innerHTML=['ALL',...RAR.slice().reverse(),'所持'].map(f=>`<button class="chip" data-f="${f}" aria-pressed="${f===filt}">${f==='ALL'?'すべて':f}</button>`).join('');
+ const list=G.filter(g=>filt==='ALL'||g.r===filt||(filt==='所持'&&st.own[g.id])).sort((a,b)=>RAR.indexOf(b.r)-RAR.indexOf(a.r));
+ $('dex').innerHTML=list.length?list.map(g=>card(g,1)).join(''):'<p class="note">まだありません。</p>';
+ const pr=rates();
+ $('rates').innerHTML=RAR.slice().reverse().map(r=>`<div class="rate"><b style="color:${COL[r]}">${r}</b><div class="bar"><i style="width:${(pr[r]||0)*2}%;background:${COL[r]}"></i></div><span>${pr[r]?+pr[r].toFixed(2)+'%':'—'}</span><span>${PT[r]}pt</span></div>`).join('');
+ $('hist').innerHTML=st.hist.length?st.hist.slice(0,40).map(h=>{const g=G.find(x=>x.id===h);return g?`<li><b style="color:${COL[g.r]}">${g.r}</b>${esc(g.t)}</li>`:''}).join(''):'<li>まだ開けていません</li>';
+};
+const rates=()=>{const p=pool(),has=RAR.filter(r=>p.some(g=>g.r===r)),tot=has.reduce((a,r)=>a+RATE[r],0),o={};has.forEach(r=>o[r]=RATE[r]/tot*100);return o};
+const roll=min=>{const pr=rates(),p=pool();let rs=Object.keys(pr);if(min)rs=rs.filter(r=>RAR.indexOf(r)>=RAR.indexOf(min));const tot=rs.reduce((a,r)=>a+pr[r],0);let x=Math.random()*tot,r=rs[0];for(const k of rs){if(x<pr[k]){r=k;break}x-=pr[k]}const c=p.filter(g=>g.r===r);return c[Math.floor(Math.random()*c.length)]};
+
+$('packs').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=PACKS.find(x=>x.k===b.dataset.p);
+ if(!st.unl.includes(p.k)){if(st.pt<p.cost){b.querySelector('small').textContent=`あと${p.cost-st.pt}pt`;return}st.pt-=p.cost;st.unl.push(p.k);save()}
+ pack=p;render()});
+$('filters').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){filt=b.dataset.f;render()}});
+$('reset').addEventListener('click',e=>{const b=e.target;if(b.dataset.ok){st={pt:0,pulls:0,own:{},hist:[],unl:['all']};pack=PACKS[0];save();render();b.textContent='記録をリセット';delete b.dataset.ok}else{b.dataset.ok=1;b.textContent='本当に消す？もう一度押す'}});
+
+// sound
+// 合成音：リバーブ付きのベル、箔/紙のノイズ、低音インパクト、パッド和音
+const SFX=(()=>{let ac,out,rev,on=true;try{on=localStorage.getItem('sp_snd')!=='0'}catch(e){}
+ const init=()=>{if(ac)return;ac=new AudioContext();const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;comp.connect(ac.destination);
+  out=ac.createGain();out.gain.value=.8;out.connect(comp);
+  const len=ac.sampleRate*2.4|0,ir=ac.createBuffer(2,len,ac.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}
+  rev=ac.createConvolver();rev.buffer=ir;const rg=ac.createGain();rg.gain.value=.35;rev.connect(rg).connect(comp)};
+ const env=(g,t,a,p,d)=>{g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(p,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)};
+ const send=(n,wet)=>{n.connect(out);if(wet){const w=ac.createGain();w.gain.value=wet;n.connect(w).connect(rev)}};
+ const bell=(f,t,v,dec,wet)=>[[1,1],[2.01,.4],[3.02,.18],[4.2,.08]].forEach(([m,a])=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*m;env(g,t,.004,v*a,dec/Math.sqrt(m));o.connect(g);send(g,wet);o.start(t);o.stop(t+dec+.1)});
+ const nz=(t,dur,type,f0,f1,v,q,wet)=>{const n=ac.sampleRate*dur|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type=type;f.Q.value=q||1;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);env(g,t,Math.min(.02,dur/4),v,dur);s.connect(f).connect(g);send(g,wet);s.start(t);s.stop(t+dur+.05)};
+ const boom=(t,v)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(38,t+.6);env(g,t,.005,v,.9);o.connect(g);send(g,.2);o.start(t);o.stop(t+1)};
+ const pad=(fs,t,dur,v)=>fs.forEach(f=>[-7,7].forEach(dt=>{const o=ac.createOscillator(),g=ac.createGain(),lp=ac.createBiquadFilter();o.type='sawtooth';o.frequency.value=f;o.detune.value=dt;lp.type='lowpass';lp.frequency.setValueAtTime(500,t);lp.frequency.exponentialRampToValueAtTime(3200,t+dur*.4);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.25);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(lp).connect(g);send(g,.5);o.start(t);o.stop(t+dur+.1)}));
+ const go=fn=>{if(!on)return;try{init();if(ac.state==='suspended')ac.resume();fn(ac.currentTime+.02)}catch(e){}};
+ const CH={3:[261.6,329.6,392],4:[293.7,370,440,587.3],5:[261.6,329.6,392,493.9,587.3]};
+ return{
+  get on(){return on},toggle(){on=!on;try{localStorage.setItem('sp_snd',on?'1':'0')}catch(e){}return on},
+  whoosh:()=>go(t=>nz(t,.5,'bandpass',300,2500,.25,1.5,.2)),
+  rumble:()=>go(t=>{nz(t,1,'lowpass',220,80,.4,1);nz(t,1,'bandpass',2500,7000,.05,8,.6)}),
+  rip:()=>go(t=>{for(let i=0;i<10;i++)nz(t+i*.026+Math.random()*.01,.05,'highpass',2500+Math.random()*3000,4500,.22);nz(t,.35,'bandpass',1200,5000,.3,.8)}),
+  deal:()=>go(t=>nz(t,.08,'bandpass',1800,3600,.16,2)),
+  flip:k=>go(t=>{nz(t,.06,'highpass',3000,6000,.1);bell([523.3,659.3][k]||659.3,t+.02,.07,.6,.3)}),
+  sr:()=>go(t=>{nz(t,.06,'highpass',3000,6000,.1);[1046.5,1318.5,1568,2093].forEach((f,i)=>bell(f,t+i*.06,.06,1.2,.7))}),
+  big:k=>go(t=>{nz(t,.45,'bandpass',400,6000,.25,1.2,.3);const h=t+.42;boom(h,k>=5?.85:.6);nz(h,.5,'lowpass',3000,200,.3,.7,.4);pad(CH[k],h,k>=5?3.2:2.4,.03);
+   const a=CH[k].map(f=>f*4);a.concat(a.map(f=>f*1.5)).forEach((f,i)=>bell(f,h+.05+i*.07,.045,1.4,.8));
+   if(k>=5)for(let i=0;i<16;i++)bell(2000+Math.random()*3000,h+.4+Math.random()*1.8,.025,.6,.9)}),
+  confirm:k=>go(t=>{boom(t,.55);[440,554.4,659.3,880].forEach((f,i)=>bell(f*(k>=5?1.122:1),t+i*.05,.07,1.8,.8));nz(t,1.2,'highpass',6000,9000,.05,1,.6)}),
+ }})();
+const sndBtn=()=>{$('snd').textContent='サウンド：'+(SFX.on?'ON':'OFF');$('snd').setAttribute('aria-pressed',SFX.on)};
+$('snd').addEventListener('click',()=>{SFX.toggle();sndBtn();SFX.flip(1)});sndBtn();
+
+let skip=false;
+const sleep=ms=>new Promise(r=>skip?r():setTimeout(r,ms));
+const restart=(el,c)=>{el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};
+const msg=t=>{$('msg').textContent=t;restart($('msg'),'pop')};
+const burst=(n,cols)=>{const s=$('stage');for(let i=0;i<n;i++){const p=document.createElement('i');p.className='pt2';const a=Math.random()*6.28,d=150+Math.random()*450;p.style.cssText=`--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;--pc:${cols[i%cols.length]}`;s.appendChild(p);setTimeout(()=>p.remove(),1500)}};
+const RAINBOW=['#ff4d9d','#ffd43b','#3ee08f','#4dabf7','#b197fc'];
+const glow=r=>$('stage').style.setProperty('--glow',COL[r]);
+
+// tear interaction: drag across the cut line, or tap
+const waitTear=sp=>new Promise(res=>{
+ const pk=sp.querySelector('.pack'),bar=sp.querySelector('.cut i');let x0=null,done=false;
+ const fin=()=>{if(done)return;done=true;bar.style.width='100%';res()};
+ if(skip)return fin();
+ pk.onpointerdown=e=>{x0=e.clientX;pk.setPointerCapture(e.pointerId)};
+ pk.onpointermove=e=>{if(x0===null)return;const p=Math.min(1,Math.abs(e.clientX-x0)/(pk.clientWidth*.7));bar.style.width=p*100+'%';if(p>=1)fin()};
+ pk.onpointerup=e=>{if(x0!==null&&Math.abs(e.clientX-x0)<8)fin();x0=null};
+ $('skip').onclick=()=>{skip=true;fin()};
+});
+
+let busy=false;
+async function open(n){
+ if(busy)return;busy=true;skip=false;
+ const res=Array.from({length:n},()=>roll());
+ if(n===10&&!res.some(g=>RAR.indexOf(g.r)>=2))res[9]=roll('SR');
+ const best=res.reduce((a,g)=>Math.max(a,RAR.indexOf(g.r)),0),bestR=RAR[best];
+ const gain=res.reduce((a,g)=>a+PT[g.r],0);
+ res.forEach(g=>{st.own[g.id]=(st.own[g.id]||0)+1;st.hist.unshift(g.id)});st.pulls+=n;st.pt+=gain;st.hist=st.hist.slice(0,100);save();
+ const S=$('stage'),sp=$('spack'),T=$('table'),rays=$('rays');
+ S.classList.add('on');T.className='table';T.innerHTML='';rays.className='rays';$('skip').style.display='';
+ $('skip').onclick=()=>{skip=true};
+ sp.className='spack';sp.innerHTML=packHTML(pack);glow(bestR);void sp.offsetWidth;sp.classList.add('in');SFX.whoosh();
+ msg('');await sleep(700);
+ // pre-tear hints
+ if(best>=3){
+  glow(best>=4&&Math.random()<.5?'SSR':bestR);sp.classList.add('hot');SFX.rumble();
+  msg(best===5?'パックが…震えている…！':'なんだか光が漏れている…！');
+  await sleep(900);
+ }
+ msg(n===1?'点線をなぞって破いてね':'点線をなぞって破いてね（10枚入り）');
+ await waitTear(sp);
+ SFX.rip();sp.classList.remove('hot');glow(bestR);sp.classList.add('torn');restart($('flash'),'go');
+ if(best>=4){msg(best===5?'虹色の光！！LR確定！！':'赤い光！！UR確定！');rays.classList.add('on');if(best===5)rays.classList.add('lr');burst(40,best===5?RAINBOW:[COL[bestR],'#fff']);SFX.confirm(best)}
+ else msg('');
+ await sleep(best>=4?1300:500);
+ sp.classList.add('gone');await sleep(400);sp.className='spack';
+ // deal cards face down
+ T.classList.add('on');
+ T.innerHTML=`<div class="cards ${n===1?'one':'ten'}">${res.map((g,i)=>{const k=RAR.indexOf(g.r);return`<div class="fc down g${k>=5?5:k>=3?3:k>=2?2:0}" style="--d:${i*70}ms;--hg:${COL[g.r]}" data-i="${i}"><div>${card(g)}<div class="back">GAME</div></div></div>`}).join('')}</div>
+ <div class="acts" id="acts"><button class="btn" data-a="all">${n===1?'めくる':'全部めくる'}</button></div>`;
+ msg(n===1?'カードをタップしてめくろう':'タップで1枚ずつめくれる');
+ res.forEach((_,i)=>setTimeout(()=>SFX.deal(),150+i*70));
+ const fcs=[...T.querySelectorAll('.fc')];let left=n;
+ const flip=async(el)=>{if(!el.classList.contains('down'))return;el.classList.remove('down');left--;
+  const g=res[+el.dataset.i],k=RAR.indexOf(g.r);k>=3?SFX.big(k):k===2?SFX.sr():SFX.flip(k);
+  if(k>=3){glow(g.r);restart($('flash'),'go');rays.classList.add('on');rays.classList.toggle('lr',k===5);burst([0,0,0,40,80,140][k],k===5?RAINBOW:[COL[g.r],'#fff']);const b=$('bigR');b.textContent=g.r;restart(b,'go')}
+  else if(k===2)burst(14,[COL.SR,'#fff']);
+  if(left===0)finish()};
+ const finish=()=>{msg('');$('skip').style.display='none';
+  $('acts').outerHTML=`<p class="gain">+${gain}pt 獲得（合計 ${st.pt}pt）</p><div class="acts"><button class="btn" data-a="1">もう1パック</button><button class="btn hot" data-a="10">10パック</button><button class="btn" data-a="x">閉じる</button></div>`;
+  busy=false;render()};
+ T.onclick=async e=>{const a=e.target.closest('[data-a]');const fc=e.target.closest('.fc');
+  if(fc&&fc.classList.contains('down')){flip(fc);return}
+  if(!a)return;
+  if(a.dataset.a==='all'){a.disabled=true;for(const el of fcs){if(el.classList.contains('down')){flip(el);await new Promise(r=>setTimeout(r,skip?30:RAR.indexOf(res[+el.dataset.i].r)>=3?900:180))}}}
+  else if(a.dataset.a==='x')S.classList.remove('on');
+  else open(+a.dataset.a)};
+ $('skip').onclick=()=>{skip=true;fcs.forEach(el=>{if(el.classList.contains('down')){el.classList.remove('down');left--}});if(left<=0){left=-1;finish()}};
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!busy)$('stage').classList.remove('on')});
+$('b1').addEventListener('click',()=>open(1));
+$('b10').addEventListener('click',()=>open(10));
+render();
+}
+</script>
+</body>
+</html>

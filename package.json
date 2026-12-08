@@ -1,0 +1,14 @@
+{
+  "name": "steam-game-pack",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Steamのゲームがランダムに出るカードパック開封サイト",
+  "scripts": {
+    "data": "node scripts/build-data.mjs",
+    "start": "node scripts/serve.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
