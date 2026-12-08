@@ -185,10 +185,9 @@ html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
  .heroPack{animation:none}
  .holo{mix-blend-mode:normal;opacity:.22;background-position:50% 50%,0 0;animation:none}
  .spec{display:none}
- /* 光の帯だけ、描き直し不要な transform で横切らせる */
- .pack .shine{inset:0 auto 0 0;width:300%;background-size:100% 100%;mix-blend-mode:normal;opacity:.35;will-change:transform;animation:sweep 6s ease-in-out infinite}
+ /* 光の帯も切り抜き(mask)の中で動かすとちらつくので出さない */
+ .pack .shine{display:none}
 }
-@keyframes sweep{0%{transform:translateX(-66.7%)}60%,100%{transform:translateX(0)}}
 /* ---- スマホ ---- */
 @media(max-width:760px){
  .grid2{grid-template-columns:minmax(0,1fr)}
