@@ -129,8 +129,10 @@ h2{font-size:30px;margin-bottom:6px}
 @keyframes fl{0%{opacity:1}100%{opacity:0}}
 .spack{position:absolute;display:none}
 .spack.in{display:block;animation:packin .7s cubic-bezier(.3,1.3,.6,1)}
-.spack.hot .pack{animation:tremble .18s infinite}
-.spack.hot .pack .pb,.spack.hot .pack .pt{box-shadow:0 0 30px 6px var(--glow),0 0 80px 10px var(--glow)}
+/* レアの予兆：パックは揺らさず（なぞりにくく、スマホでは描画がガタつく）、後ろの光をopacityだけで脈打たせる */
+.spack::before{content:"";position:absolute;left:-45%;right:-45%;top:-30%;bottom:-30%;background:radial-gradient(closest-side,var(--glow),transparent);opacity:0;transition:opacity .5s;pointer-events:none}
+.spack.hot::before{opacity:.85;animation:aura 1.1s ease-in-out infinite}
+@keyframes aura{50%{opacity:.4}}
 .spack.gone{animation:packout .6s ease-in forwards}
 .spack.torn .pt{transform:translate(160px,-220px) rotate(40deg);opacity:0}
 .spack.torn .pb::before{content:"";position:absolute;left:10%;right:10%;top:-30px;height:60px;background:radial-gradient(ellipse,var(--glow),transparent 70%);z-index:3}
@@ -414,7 +416,7 @@ async function open(n){
  // pre-tear hints
  if(best>=3){
   glow(best>=4&&Math.random()<.5?'SSR':bestR);sp.classList.add('hot');SFX.rumble();
-  msg(best===5?'パックが…震えている…！':'なんだか光が漏れている…！');
+  msg(best===5?'パックから虹色の光が…！？':'なんだか光が漏れている…！');
   await sleep(900);
  }
  msg(n===1?'点線をなぞって破いてね':'点線をなぞって破いてね（10枚入り）');
