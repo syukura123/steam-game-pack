@@ -11,6 +11,7 @@ permissions:
   contents: write
   pages: write
   id-token: write
+  actions: read # deploy-pages がアップロード済みの成果物を探すのに必要
 
 concurrency:
   group: update-and-deploy
